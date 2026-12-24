@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas</title>
+    <style>
+body{
+background:linear-gradient(#ff2525);
+font-family:arial;
+text-align:center;
+}
+h1{
+color:#009800;
+font-family: 'Great Vibes', cursive;
+}
+p{
+color:#009800;
+}
+button{
+	color:white;
+border-radius:30px
+}
+#spielkasten {
+    background: #ffffff;
+    border: 3px solid #009800;
+    border-radius: 25px;
+    padding: 15px;
+    margin: 30px 15px;
+    color: #009800;
+}
+
+#spielkasten h2 {
+    color: #009800;
+}
+
+#spielkasten iframe {
+    width: 100%;
+    height: 550px;
+    border: none;
+    border-radius: 15px;
+}
+canvas {
+    width: 100%;
+    max-width: 600px;
+    background: #d9f3ff;
+    border: 4px solid #8acde8;
+    border-radius: 15px;
+	touch-action: none;
+}
+
+</style>
+</head>
+<body>
+<h1>Leonie</h1>
+<p>⭐️<br>a<br>merry<br>Christmas,<br>I<br>love<br>you so<br>so much❤️<br>🟫<br>🟫</p>
+<div id="spielkasten">
+
+<h1>🔮 My Christmas Snow Globe</h1>
+<p>Gestalte deine eigene Schneekugel!</p>
+
+<canvas id="kugel" width="600" height="500"></canvas>
+
+<div>
+    <button onclick="figur('🌲')">🌲 Tanne</button>
+    <button onclick="figur('⛄')">⛄ Schneemann</button>
+    <button onclick="figur('🏠')">🏠 Haus</button>
+    <button onclick="figur('❄️')">❄️ Schnee</button>
+</div>
+
+<button onclick="speichern()">📸 In Fotos speichern</button>
+<button onclick="loeschen()">🗑️ Alles löschen</button>
+<button onclick="radiererAnAus()"> 🧽Radierer</button>
+<script>
+const canvas = document.getElementById("kugel");
+const ctx = canvas.getContext("2d");
+let figuren = [];
+let ausgewaehlt = -1;
+let ziehen = false;
+let radierer = false;
+let fingerAbstand = 0;
+let startGroesse = 45;
+let zoomFigur = -1;
+function figur(zeichen) {
+    figuren.push({
+    zeichen: zeichen,
+    x: 300,
+    y: 300,
+    groesse: 45
+});
+
+    ausgewaehlt = figuren.length - 1;
+    zeichnen();
+}
+canvas.addEventListener("pointerdown", function(e) {
+    const rect = canvas.getBoundingClientRect();
+
+    const x = (e.clientX - rect.left) * 600 / rect.width;
+    const y = (e.clientY - rect.top) * 500 / rect.height;
+	if (radierer) {
+    for (let i = figuren.length - 1; i >= 0; i--) {
+        const f = figuren[i];
+
+        if (Math.abs(x - f.x) < 40 &&
+            Math.abs(y - f.y) < 40) {
+            figuren.splice(i, 1);
+            zeichnen();
+            return;
+        }
+    }
+    return;
+}
+
+    for (let i = figuren.length - 1; i >= 0; i--) {
+        const f = figuren[i];
+
+        if (Math.abs(x - f.x) < 40 &&
+            Math.abs(y - f.y) < 40) {
+            ausgewaehlt = i;
+            ziehen = true;
+            break;
+        }
+    }
+});
+
+canvas.addEventListener("pointermove", function(e) {
+    if (!ziehen || ausgewaehlt === -1) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    let x = (e.clientX - rect.left) * 600 / rect.width;
+    let y = (e.clientY - rect.top) * 500 / rect.height;
+
+    let f = figuren[ausgewaehlt];
+
+    let radius = 170 - f.groesse / 2;
+
+let dx = x - 300;
+let dy = y - 270;
+
+let laenge = Math.sqrt(dx * dx + dy * dy);
+
+if (laenge > radius) {
+    x = 300 + dx / laenge * radius;
+    y = 270 + dy / laenge * radius;
+}
+
+f.x = x;
+f.y = y;
+
+    zeichnen();
+});
+
+canvas.addEventListener("pointerup", function() {
+    ziehen = false;
+});
+
+canvas.addEventListener("pointercancel", function() {
+    ziehen = false;
+});
+canvas.addEventListener("touchstart", function(e) {
+    if (e.touches.length === 2 && ausgewaehlt !== -1) {
+        fingerAbstand = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+
+        startGroesse = figuren[ausgewaehlt].groesse;
+        zoomFigur = ausgewaehlt;
+    }
+}, { passive: false });
+
+canvas.addEventListener("touchmove", function(e) {
+    if (e.touches.length === 2 && zoomFigur !== -1) {
+        e.preventDefault();
+
+        let abstand = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+
+        let faktor = abstand / fingerAbstand;
+
+        figuren[zoomFigur].groesse = Math.max(
+            20,
+            Math.min(100, startGroesse * faktor)
+        );
+
+        zeichnen();
+    }
+}, { passive: false });
+
+canvas.addEventListener("touchend", function() {
+    zoomFigur = -1;
+});
+function radiererAnAus() {
+    radierer = !radierer;
+}
+function zeichnen() {
+    ctx.clearRect(0, 0, 600, 500);
+
+    // Glaskugel
+    ctx.fillStyle = "#bdefff";
+    ctx.beginPath();
+    ctx.arc(300, 240, 170, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rand der Glaskugel
+    ctx.strokeStyle = "#75c9ed";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+// Figuren zeichnen
+ctx.textAlign = "center";
+
+figuren.forEach(function(figur) {
+	ctx.font = figur.groesse + "px Arial";
+    ctx.fillText(figur.zeichen, figur.x, figur.y);
+});
+    // Sockel
+    ctx.fillStyle = "#b83245";
+    ctx.beginPath();
+    ctx.roundRect(190, 390, 220, 65, 15);
+    ctx.fill();
+
+    // Goldener Rand
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    // Schrift auf dem Sockel
+    ctx.fillStyle = "white";
+    ctx.font = "bold 20px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Merry Christmas", 300, 430);
+}
+
+zeichnen();
+function loeschen() {
+    figuren = [];
+    ausgewaehlt = -1;
+    zeichnen();
+}
+function speichern() {
+    const link = document.createElement("a");
+    link.download = "Meine-Schneekugel.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+</script>
+   
+</div>
+
+</body>
+
+</html>
