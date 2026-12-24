@@ -261,16 +261,7 @@ async function speichern() {
         window.open(url, "_blank");
     }
 }
-    if (navigator.share && navigator.canShare({ files: [datei] })) {
-        await navigator.share({
-            files: [datei],
-            title: "Meine Schneekugel"
-        });
-    } else {
-        const url = URL.createObjectURL(bild);
-        window.open(url, "_blank");
-    }
-}
+   
 </script>
    
 </div>
