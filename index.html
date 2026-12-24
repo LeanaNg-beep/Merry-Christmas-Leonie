@@ -240,10 +240,10 @@ function loeschen() {
     ausgewaehlt = -1;
     zeichnen();
 }
-async function speichern() {
-    const bild = await new Promise(function(resolve) {
-        canvas.toBlob(resolve, "image/png");
-    });
+function speichern() {
+    const bild = canvas.toDataURL("image/png");
+    window.open(bild, "_blank");
+}
 
     const datei = new File(
         [bild],
