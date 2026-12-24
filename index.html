@@ -240,10 +240,10 @@ function loeschen() {
     ausgewaehlt = -1;
     zeichnen();
 }
-function speichern() {
-    const bild = canvas.toDataURL("image/png");
-    window.open(bild, "_blank");
-}
+async function speichern() {
+    const bild = await new Promise(function(resolve) {
+        canvas.toBlob(resolve, "image/png");
+    });
 
     const datei = new File(
         [bild],
@@ -251,6 +251,16 @@ function speichern() {
         { type: "image/png" }
     );
 
+    if (navigator.share && navigator.canShare({ files: [datei] })) {
+        await navigator.share({
+            files: [datei],
+            title: "Meine Schneekugel"
+        });
+    } else {
+        const url = URL.createObjectURL(bild);
+        window.open(url, "_blank");
+    }
+}
     if (navigator.share && navigator.canShare({ files: [datei] })) {
         await navigator.share({
             files: [datei],
